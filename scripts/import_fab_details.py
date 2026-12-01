@@ -42,7 +42,7 @@ DESCRIPTION_LIMIT = 300    # characters
 SEP = "|"
 
 # Column order in the spreadsheet: the ones you edit first, Fab reference data after.
-COLUMNS = ["id", "name", "type", "subtype", "genre", "setting", "keywords", "notes",
+COLUMNS = ["id", "name", "ready", "type", "subtype", "genre", "setting", "keywords", "notes",
            "creator", "fabType", "fabCategory", "fabTags", "description", "fabUrl", "images", "uid"]
 
 # =================================================================== categorising rules
@@ -243,6 +243,7 @@ def main() -> None:
             if args.fresh or not row.get(col) or not is_valid(col, row[col], vocab):
                 row[col] = value
         row.setdefault("notes", "")
+        row.setdefault("ready", "")
         rows.append(row)
 
     rows += [r for u, r in existing.items() if u not in listings]   # never drop rows
@@ -250,7 +251,10 @@ def main() -> None:
 
     CSV_FILE.parent.mkdir(parents=True, exist_ok=True)
     with CSV_FILE.open("w", newline="", encoding="utf-8-sig") as f:   # -sig: opens cleanly in Excel
-        writer = csv.DictWriter(f, fieldnames=COLUMNS, extrasaction="ignore")
+        # Keep any extra columns you have added yourself, after the standard ones.
+        extra = [c for r in rows for c in r if c and c not in COLUMNS]
+        fieldnames = COLUMNS + list(dict.fromkeys(extra))
+        writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore", restval="")
         writer.writeheader()
         writer.writerows(rows)
 

@@ -73,5 +73,27 @@ The spreadsheet `data/packs-capture.csv` is the source of truth. `data/packs.jso
    - type and sub-type come from Fab's own data; genre and setting are suggestions to check
    - re-running keeps your edits; `--fresh` re-suggests all tags (notes kept)
 3. **Tag in Excel**: multi-value cells use `|`, e.g. `Medieval|Fantasy`. Keywords are comma separated.
+   Put `yes` in the **ready** column once a pack is on the shelf: it gets a "Ready for Use" badge,
+   an Availability filter, and is marked in students' request emails.
 4. **Build the site data**: `python scripts/build_packs.py`
    - checks every value against `data/config.json` and lists anything to fix
+
+## Fulfilling requests (the pack shelf)
+
+Each requested pack lives in its own small UE 5.7 project, which students Migrate from.
+
+1. **Once:** in the Launcher, create a blank **Blueprint-only** 5.7 project called `ShelfTemplate`
+   in your Unreal projects folder (`D:\Unreal\Projects`). Open it once, then close it.
+2. **Per request:** copy the student's email text, then run
+   `python scripts/make_shelf_projects.py` (reads the clipboard; or pass a .txt file / folder).
+   It creates one renamed copy of the template per pack and lists Game Templates and
+   Tools/Plugins separately (those are Create Project / Install to Engine in the Launcher).
+   `--dry-run` shows what it would do.
+3. In the Launcher, **Add to Project** each pack into its new folder.
+4. When the Launcher has finished, copy the email again and run
+   `python scripts/make_shelf_projects.py --mark-ready`. It sets `ready = yes` for those packs
+   in the spreadsheet (close it in Excel first) and rebuilds `packs.json`. Then commit and push.
+5. Move the finished projects to long-term storage.
+
+Paths are set at the top of the script (`UNREAL_PROJECTS`, `TEMPLATE`). Copies must sit in the
+same folder as the template: the Launcher's Add to Project list doesn't look in subfolders.

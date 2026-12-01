@@ -19,6 +19,8 @@ detail view: there is no in-site detail page. Only lecturers add packs.
   - setting (multi): Interior, Exterior
   - type (single): Environment, Asset Pack, Character, Gameplay System, Tool/Plugin, Game Template
   - subtype (multi, Asset Pack only): Props, Materials, VFX, Audio/SFX, Animation, UI, Sprites, Foliage
+  - availability (derived): "Ready for Use" when the spreadsheet's `ready` column says yes.
+    Shows a badge, a filter (hidden until any pack is ready) and a marker in request emails.
   - keywords: free text for search. The sub-type filter only shows once Asset Pack is selected.
 - My list: stored in localStorage; student name + project; copy, or mailto
   (falls back to copy-and-paste when the link would be too long).
@@ -37,3 +39,11 @@ detail view: there is no in-site detail page. Only lecturers add packs.
 
 ## Working preferences
 Explain the approach before writing code. Keep the code readable for teaching.
+
+## Fulfilling requests (the "pack shelf")
+One clean UE 5.7 project per pack, named by the catalogue id, stored (caches stripped) on an
+internal drive. Students open it and Migrate the pack into their own project. Mark `ready = yes`.
+`scripts/make_shelf_projects.py` creates the per-pack projects from a request email by copying
+a Blueprint-only `ShelfTemplate` project in D:\Unreal\Projects (no leading underscore: UE disallows it).
+Renames folder, .uproject, ProjectName, new ProjectID. `--mark-ready` sets ready=yes in the CSV and
+runs build_packs.py. Launcher's Add to Project does not see subfolders, so copies sit beside the template.

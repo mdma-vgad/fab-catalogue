@@ -27,6 +27,7 @@ CONFIG = ROOT / "data" / "config.json"
 DEFAULT_CSV = ROOT / "data" / "packs-capture.csv"
 OUTPUT = ROOT / "data" / "packs.json"
 SEP = "|"
+READY_VALUES = {"yes", "y", "x", "true", "1", "ready", "✓", "✔"}
 
 
 def split(cell: str, sep: str = SEP) -> list:
@@ -62,7 +63,15 @@ def main() -> None:
         seen_ids.add(pid)
 
         pack = {"id": pid, "name": name, "fabUrl": url, "creator": (row.get("creator") or "").strip()}
+        # "ready" column: anything like yes / y / x / true / 1 marks the pack as on the shelf
+        ready_cell = (row.get("ready") or "").strip().lower()
+        pack["ready"] = ready_cell in READY_VALUES
+        if ready_cell and not pack["ready"]:
+            warnings.append(f"{label}: ready '{row.get('ready')}' not understood - use yes or leave blank")
+
         for key, f in filters.items():
+            if f.get("derived"):            # built by the site from other fields (e.g. availability)
+                continue
             values = []
             for raw in split(row.get(key, "")):
                 value = canon[key].get(raw.lower().replace(" ", ""))

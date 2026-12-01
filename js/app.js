@@ -9,6 +9,7 @@
 
   const STORE_KEY = 'fabCatalogue.v1';
   const MAILTO_LIMIT = 1900; // longer mailto links get cut off by some mail apps
+  const READY_LABEL = 'Ready for Use';
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -96,9 +97,12 @@
       subtype: asArray(p.subtype),
       keywords: asArray(p.keywords),
       images: asArray(p.images),
+      ready: !!p.ready,
     };
+    // "availability" filter is derived from the spreadsheet's ready column
+    pack.availability = pack.ready ? [READY_LABEL] : [];
     pack._haystack = norm([
-      pack.name, pack.creator, pack.description, pack.notes, pack.type, ...pack.subtype,
+      pack.name, pack.creator, pack.description, pack.notes, pack.type, ...pack.subtype, ...pack.availability,
       ...pack.genre, ...pack.setting, ...pack.keywords, ...asArray(p.fabTags),
     ].join(' '));
     return pack;
@@ -115,6 +119,9 @@
     const wrap = $('#filter-groups');
     wrap.replaceChildren();
     state.config.filters.forEach((f) => {
+      // Hide a group nobody can use yet (e.g. Availability before any pack is marked ready)
+      const total = state.packs.filter((p) => asArray(p[f.key]).length).length;
+      if (!total && !f.showWhen) return;
       const options = el('div', { class: 'filter-options' });
       f.options.forEach((opt) => {
         const count = state.packs.filter((p) => asArray(p[f.key]).includes(opt)).length;
@@ -179,6 +186,7 @@
     state.query = params.get('q') || '';
     $('#search').value = state.query;
     state.config.filters.forEach((f) => {
+      if (!f._group) return;
       (params.get(f.key) || '').split(',').filter(Boolean)
         .forEach((v) => f.options.includes(v) && state.selected[f.key].add(v));
     });
@@ -248,6 +256,8 @@
     pack.subtype.forEach((s) => chips.append(el('span', { class: 'chip chip-sub', text: s })));
     pack.genre.forEach((g) => chips.append(el('span', { class: 'chip', text: g })));
     pack.setting.forEach((s) => chips.append(el('span', { class: 'chip chip-setting', text: s })));
+
+    $('.ready-badge', card).hidden = !pack.ready;
 
     if (pack.notes) {
       const notes = $('.card-notes', card);
@@ -347,7 +357,7 @@
     ];
     state.list.forEach((id, i) => {
       const p = state.byId.get(id);
-      lines.push(`${i + 1}. ${p.name}`, `   ${p.fabUrl}`);
+      lines.push(`${i + 1}. ${p.name}${p.ready ? ` [${READY_LABEL}]` : ''}`, `   ${p.fabUrl}`);
     });
     return lines.join('\n');
   }
@@ -367,7 +377,7 @@
         thumb,
         el('div', { class: 'list-item-text' }, [
           el('span', { class: 'list-item-name', text: p.name }),
-          el('span', { class: 'list-item-meta', text: [p.type, ...p.subtype, ...p.genre, ...p.setting].filter(Boolean).join(' · ') }),
+          el('span', { class: 'list-item-meta', text: [p.ready ? READY_LABEL : '', p.type, ...p.subtype, ...p.genre, ...p.setting].filter(Boolean).join(' · ') }),
         ]),
         remove,
       ]);

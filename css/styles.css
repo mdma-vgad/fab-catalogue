@@ -154,6 +154,15 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .gallery-dots span { width: 7px; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.6); box-shadow: 0 0 0 1px rgba(22,24,29,0.25); }
 .gallery-dots span.on { background: var(--ink); box-shadow: 0 0 0 1px #fff; }
 
+.ready-badge {
+  position: absolute; top: 10px; left: 10px;
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 28px; padding: 0 10px; border-radius: 14px;
+  background: #145C4E; color: #fff; font-size: 12px; font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25); pointer-events: none;
+}
+.ready-badge svg { width: 14px; height: 14px; stroke-width: 2.6; }
+
 .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 .card-title { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; }
 .card-creator { margin: 2px 0 0; font-size: 13px; color: var(--muted); }

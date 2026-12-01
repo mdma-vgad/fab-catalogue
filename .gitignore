@@ -1,8 +1,12 @@
 # Browser session for fab_capture.py - contains your Fab sign-in cookies
 .fab-profile/
 
-# Raw Fab JSON cache (regenerable)
+# Raw Fab JSON (large, regenerable from the browser console)
 data/raw/
+data/fab-details.json
 
 __pycache__/
 .venv/
+
+# Saved request emails (optional)
+requests/

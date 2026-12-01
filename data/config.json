@@ -5,26 +5,65 @@
   "emailSubject": "Fab pack request",
   "filters": [
     {
+      "key": "availability",
+      "label": "Availability",
+      "derived": true,
+      "options": [
+        "Ready for Use"
+      ]
+    },
+    {
       "key": "genre",
       "label": "Genre",
-      "options": ["Medieval", "Fantasy", "Sci-Fi", "Modern / Urban", "Post-Apocalyptic", "Horror", "Stylised", "Nature"]
+      "options": [
+        "Medieval",
+        "Fantasy",
+        "Sci-Fi",
+        "Modern / Urban",
+        "Post-Apocalyptic",
+        "Horror",
+        "Stylised",
+        "Nature"
+      ]
     },
     {
       "key": "setting",
       "label": "Setting",
-      "options": ["Interior", "Exterior"]
+      "options": [
+        "Interior",
+        "Exterior"
+      ]
     },
     {
       "key": "type",
       "label": "Type",
       "single": true,
-      "options": ["Environment", "Asset Pack", "Character", "Gameplay System", "Tool/Plugin", "Game Template"]
+      "options": [
+        "Environment",
+        "Asset Pack",
+        "Character",
+        "Gameplay System",
+        "Tool/Plugin",
+        "Game Template"
+      ]
     },
     {
       "key": "subtype",
       "label": "Asset pack contents",
-      "showWhen": { "key": "type", "value": "Asset Pack" },
-      "options": ["Props", "Materials", "VFX", "Audio/SFX", "Animation", "UI", "Sprites", "Foliage"]
+      "showWhen": {
+        "key": "type",
+        "value": "Asset Pack"
+      },
+      "options": [
+        "Props",
+        "Materials",
+        "VFX",
+        "Audio/SFX",
+        "Animation",
+        "UI",
+        "Sprites",
+        "Foliage"
+      ]
     }
   ]
 }
