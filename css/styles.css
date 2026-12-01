@@ -128,6 +128,9 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 /* ---------- card ---------- */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
 .gallery { position: relative; aspect-ratio: 16 / 10; background: var(--chip); }
+/* Let the browser skip drawing cards that are far off screen (saves memory on phones) */
+.card { content-visibility: auto; contain-intrinsic-size: auto 480px; }
+.sentinel { height: 1px; }
 .gallery-track {
   display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory;
   scrollbar-width: none; overscroll-behavior-x: contain;

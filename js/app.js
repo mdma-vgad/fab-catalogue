@@ -201,12 +201,22 @@
     history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
   }
 
-  /* ---------- rendering ---------- */
+  /* ---------- rendering ----------
+     Phones run out of memory if all 445 cards (and ~2,000 images) are on the page at
+     once, and the browser then reloads the page over and over. So cards are added in
+     batches as you scroll, and images are loaded and released by the code below. */
+  const BATCH = 24;
+  const sentinel = el('div', { class: 'sentinel', 'aria-hidden': 'true' });
+
   function render() {
     updateConditionalGroups();
     const visible = state.packs.filter(matches);
-    $('#grid').replaceChildren(...visible.map(getCard));
+    state.visible = visible;
+    state.rendered = Math.min(BATCH, visible.length);
+    $('#grid').replaceChildren(...visible.slice(0, state.rendered).map(getCard));
+    if (!sentinel.isConnected) $('#grid').after(sentinel);
     $('#empty').hidden = visible.length > 0;
+    requestAnimationFrame(renderMore);
 
     const n = visible.length;
     const filtered = n !== state.packs.length;
@@ -235,6 +245,44 @@
     }));
     writeUrl();
   }
+
+  /* Add the next batch while the end of the list is within ~2 screens. */
+  function renderMore() {
+    if (!state.visible) return;
+    const grid = $('#grid');
+    while (state.rendered < state.visible.length &&
+           sentinel.getBoundingClientRect().top < window.innerHeight * 3) {
+      const next = state.visible.slice(state.rendered, state.rendered + BATCH);
+      grid.append(...next.map(getCard));
+      state.rendered += next.length;
+    }
+  }
+  const moreObserver = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) renderMore();
+  }, { rootMargin: '0px 0px 200% 0px' });
+  moreObserver.observe(sentinel);
+
+  /* Images: a card loads only the picture being shown (plus the next one once you
+     start browsing it). Cards far off screen drop their pictures to free memory. */
+  function loadImage(img) {
+    if (img && img.dataset.src && img.getAttribute('src') !== img.dataset.src) {
+      img.src = img.dataset.src;
+    }
+  }
+  function unloadImages(gallery) {
+    $$('img[data-src]', gallery).forEach((img) => img.removeAttribute('src'));
+  }
+  const imageObserver = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      const gallery = e.target;
+      if (e.isIntersecting) {
+        const imgs = $$('img[data-src]', gallery);
+        loadImage(imgs[Number(gallery.dataset.idx || 0)]);
+      } else {
+        unloadImages(gallery);
+      }
+    });
+  }, { rootMargin: '150% 0px' });
 
   function getCard(pack) {
     if (!state.cards.has(pack.id)) state.cards.set(pack.id, buildCard(pack));
@@ -286,25 +334,40 @@
     const next = $('.next', card);
     const total = pack.images.length;
 
+    const gallery = $('.gallery', card);
     track.setAttribute('aria-label', `${pack.name} images`);
     if (!total) track.append(placeholder(pack));
-    pack.images.forEach((src, i) => {
+    const imgs = pack.images.map((src, i) => {
+      // No src yet: imageObserver / browsing sets it when the picture is needed.
       const img = el('img', {
-        src, alt: `${pack.name} – image ${i + 1} of ${total}`,
-        loading: 'lazy', decoding: 'async', width: '800', height: '500',
+        'data-src': src, alt: `${pack.name} – image ${i + 1} of ${total}`,
+        decoding: 'async', width: '800', height: '500',
       });
-      img.addEventListener('error', () => img.replaceWith(placeholder(pack)), { once: true });
+      img.addEventListener('error', () => {
+        if (img.getAttribute('src')) img.replaceWith(placeholder(pack));
+      }, { once: true });
       track.append(img);
       dots.append(el('span', { class: i === 0 ? 'on' : '' }));
+      return img;
     });
+    gallery.dataset.idx = '0';
+    if (total) imageObserver.observe(gallery);
 
     if (total <= 1) { prev.hidden = true; next.hidden = true; dots.hidden = true; return; }
 
     const current = () => Math.round(track.scrollLeft / track.clientWidth);
+    const show = (i) => {               // load this picture and the one after it
+      gallery.dataset.idx = String(i);
+      loadImage(imgs[i]);
+      loadImage(imgs[(i + 1) % total]);
+    };
     const go = (dir) => {
       const target = (current() + dir + total) % total; // wraps round
+      show(target);
       track.scrollTo({ left: target * track.clientWidth, behavior: 'smooth' });
     };
+    // Starting a swipe: make sure the next picture is on its way.
+    track.addEventListener('touchstart', () => show(current()), { passive: true });
     prev.addEventListener('click', () => go(-1));
     next.addEventListener('click', () => go(1));
     track.addEventListener('keydown', (e) => {
@@ -317,6 +380,7 @@
       raf = requestAnimationFrame(() => {
         const i = current();
         [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+        if (String(i) !== gallery.dataset.idx) show(i);
       });
     }, { passive: true });
   }
