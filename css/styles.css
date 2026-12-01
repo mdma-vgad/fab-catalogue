@@ -158,7 +158,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   position: absolute; top: 10px; left: 10px;
   display: inline-flex; align-items: center; gap: 5px;
   height: 28px; padding: 0 10px; border-radius: 14px;
-  background: #145C4E; color: #fff; font-size: 12px; font-weight: 600;
+  background: #6a0094; color: #fff; font-size: 12px; font-weight: 600;
   box-shadow: 0 1px 4px rgba(0,0,0,0.25); pointer-events: none;
 }
 .ready-badge svg { width: 14px; height: 14px; stroke-width: 2.6; }
